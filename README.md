@@ -25,5 +25,13 @@ A mobile-first, static concept for an independent gaming top-up storefront.
 - Any future commercial onboarding or handling of funds requires legal review and a legally eligible adult/business representative. Never bypass age or identity requirements.
 - This demo must not be deployed as a commercial storefront on GitHub Pages or Vercel Hobby; their published terms restrict commercial/e-commerce use.
 
+## Phase 2A — functional demo interactions
+- Catalog sample search and quantity sorting run locally in the browser.
+- Guest dashboard expands to show fictional summary cards; no profile is stored.
+- Order list filters the three fictional records by illustrative status.
+- Order detail page switches between the three sample records and updates its local timeline.
+- Support FAQ search filters the static answers locally.
+- All interactions are client-side only; no backend, persistence, authentication, payments, customer data, supplier integration, or fulfillment is added.
+
 ## Preview
 Open `index.html` in a modern browser. The site uses plain HTML, CSS, and JavaScript; no build step is required.
