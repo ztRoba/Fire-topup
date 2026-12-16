@@ -1,15 +1,24 @@
-# Fire-topup — Demo Storefront
+# Fire-topup — Multi-page Demo Storefront
 
-A mobile-first, static concept for an independent Ethiopian gaming top-up storefront.
+A mobile-first, static concept for an independent gaming top-up storefront.
 
-## Status
-- Branch: `prototype/freefire-demo-storefront`
-- Demo-only; fictional sample package quantities and labels.
-- Includes a local-only simulated walkthrough: package selection → review → demo confirmation → reset.
-- The walkthrough does not create orders or collect player IDs, account details, customer data, or payment information.
-- No real prices, Free Fire SKUs, payment data, supplier API calls, or fulfillment.
+## Pages in this demo
+- `index.html` — storefront homepage and introduction.
+- `catalog.html` — fictional Free Fire sample package catalog.
+- `account.html` — guest-only account dashboard preview; no real sign-in or credentials.
+- `orders.html` — fictional order-history examples.
+- `order-details.html` — sample order detail and illustrative status timeline.
+- `support.html` — FAQ and support-center concept.
 
-## Important gates
+## Status and boundaries
+- Branch: `prototype/freefire-demo-storefront`.
+- All pages use shared navigation, brand styling, responsive CSS, and static JavaScript.
+- Package selection and the order walkthrough are local visual simulations only.
+- Account page is a guest preview; it does not create accounts or collect emails, passwords, phone numbers, or personal data.
+- Order records and tracking statuses are fictional. No orders, payments, game-account changes, or fulfillment take place.
+- No real prices, Free Fire SKUs, supplier API calls, payment processing, authentication, or customer database are connected.
+
+## Important open gates
 - The stated in-game region is **Middle East and Africa (MEA)**. Compatibility with Garena's **MENA** top-up catalog remains unconfirmed.
 - No authorized Ethiopia/MEA reseller or wholesale supplier has been independently verified.
 - No payment provider or production architecture is selected.
@@ -18,6 +27,3 @@ A mobile-first, static concept for an independent Ethiopian gaming top-up storef
 
 ## Preview
 Open `index.html` in a modern browser. The site uses plain HTML, CSS, and JavaScript; no build step is required.
-
-## Next safe steps
-Continue refining the isolated visual demo in small increments. Keep real fulfillment, payments, customer data, and production integrations blocked until regional compatibility, supplier authorization, provider eligibility, and legal requirements are resolved.
