@@ -11,8 +11,7 @@ function showToast(message) {
 
 document.querySelectorAll(".select-package").forEach((button) => {
   button.addEventListener("click", () => {
-    const packageName = button.dataset.package;
-    selectionTitle.textContent = packageName + " sample package";
+    selectionTitle.textContent = button.dataset.package + " sample package";
     selectionPanel.hidden = false;
     selectionPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
   });
@@ -24,5 +23,5 @@ document.querySelector("#clearSelection").addEventListener("click", () => {
 });
 
 document.querySelector("#demoNotice").addEventListener("click", () => {
-  showToast("Preview mode: no real orders or payments.");
+  showToast("Fire Top-up preview: no real orders or payments.");
 });
