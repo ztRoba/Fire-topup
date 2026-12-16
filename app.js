@@ -36,7 +36,7 @@ function makeStagePanel(id, eyebrowText, headingText, bodyText, buttonText) {
 }
 
 const continueButton = document.createElement("button");
-continueButton.className = "select-package demo-next";
+continueButton.className = "demo-next";
 continueButton.type = "button";
 continueButton.textContent = "Continue to demo review →";
 selectionPanel.querySelector("div").append(continueButton);
