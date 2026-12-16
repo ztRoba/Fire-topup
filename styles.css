@@ -194,3 +194,55 @@ footer{max-width:1140px;margin:auto;padding:0 30px 30px;display:flex;align-items
  .page-actions .primary-link,.page-actions .secondary-link{justify-content:space-between}
  .panel-card{padding:20px}
 }
+
+
+/* Stronger, easier-to-spot navigation and action controls — mobile-first */
+.site-header nav a{
+  display:inline-flex;align-items:center;min-height:40px;padding:0 3px;
+  font-size:12px;font-weight:800;letter-spacing:.1px;
+}
+.header-action{
+  min-height:44px;padding:0 17px;font-size:12px;font-weight:800;
+  border-color:#59677e;background:#202b3c;
+}
+.primary-link,.primary-action,.demo-next,.secondary-link,.secondary-button,
+.order-side a,.back-link{
+  min-height:48px;padding:14px 20px;font-size:13px;font-weight:800;
+  letter-spacing:.1px;border-radius:10px;
+}
+.order-side a{
+  display:inline-flex;align-items:center;justify-content:center;
+  background:var(--red);color:#fff;border:1px solid var(--red);
+  box-shadow:0 6px 18px #e5393530;
+}
+.order-side a:hover,.primary-action:hover{
+  background:var(--red-deep);border-color:var(--red-deep);
+}
+.secondary-link,.secondary-button{
+  border:1px solid #64738a;background:#202b3c;color:#f8fafc;
+}
+.secondary-link:hover,.secondary-button:hover{
+  border-color:var(--red);background:#2a2d3b;
+}
+.primary-action{margin-top:14px}
+.page-actions{gap:14px}
+.order-side{gap:12px}
+.order-status{padding:8px 11px;font-size:10px}
+.account-links a{min-height:66px}
+.account-link-icon{width:42px;height:42px;flex:0 0 42px;font-size:16px}
+.demo-next{max-width:280px}
+@media(max-width:760px){
+  .site-header nav a{min-height:44px;font-size:12px}
+  .header-action{min-height:44px;padding:0 13px;font-size:11px}
+  .order-side a,.secondary-link,.primary-link,.primary-action,.demo-next,.secondary-button{
+    min-height:50px;font-size:14px;padding:15px 18px;
+  }
+  .order-side a{width:100%}
+  .secondary-link,.primary-link{width:100%}
+  .demo-next{max-width:none}
+}
+@media(max-width:390px){
+  .site-header nav{gap:8px}
+  .site-header nav a{font-size:11px}
+  .header-action{font-size:10px;padding:0 10px}
+}
