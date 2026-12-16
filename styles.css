@@ -22,7 +22,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #ffb020;outline-offset:3p
 .site-header nav a{color:#b7c1d0;text-decoration:none;font-size:12px;font-weight:600;transition:color .2s}
 .site-header nav a:hover{color:white}
 .header-action,.secondary-button{border:1px solid var(--line-soft);background:#151e2c;color:#e5eaf1;border-radius:9px;padding:10px 14px;font-size:11px;font-weight:700;cursor:pointer}
-.header-action span{color:var(--amber);margin-left:8px}
+.header-action{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}.header-action span{color:var(--amber);margin-left:8px}
 .header-action:hover,.secondary-button:hover{border-color:#69768b}
 .hero{max-width:1200px;margin:auto;padding:76px 30px 78px;display:grid;grid-template-columns:1fr .92fr;gap:58px;align-items:center}
 .eyebrow{color:#ff716d;font-size:9px;font-weight:800;letter-spacing:2px}
