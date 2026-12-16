@@ -111,7 +111,7 @@ footer{max-width:1140px;margin:auto;padding:0 30px 30px;display:flex;align-items
 .demo-stage .eyebrow{display:block}
 .demo-stage h3{margin:6px 0}
 .demo-stage p{max-width:640px;line-height:1.7}
-.demo-next{max-width:230px;margin-top:12px;border-color:#8f4c4c;background:#332b37}
+.demo-next{width:100%;max-width:230px;display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:12px 13px;border:1px solid #8f4c4c;border-radius:8px;background:#332b37;color:#f0f3f8;font-size:10px;font-weight:700;cursor:pointer}
 .demo-next:hover{background:#40303b}
 @media(max-width:560px){
  .selection-panel,.demo-stage{align-items:stretch;flex-direction:column}
