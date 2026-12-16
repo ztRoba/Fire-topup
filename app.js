@@ -90,3 +90,125 @@ if (accountPreview) {
     accountPreview.disabled = true;
   });
 }
+
+/* Phase 2A — local-only demo interactions */
+(() => {
+  const packageGrid = document.querySelector("#catalogPackageGrid");
+  if (packageGrid) {
+    const search = document.querySelector("#packageSearch");
+    const sort = document.querySelector("#packageSort");
+    const feedback = document.querySelector("#packageResults");
+    const cards = [...packageGrid.querySelectorAll(".package-card")];
+    const render = () => {
+      const term = (search?.value || "").trim().toLowerCase();
+      const ordered = [...cards].sort((a,b) => {
+        if (sort?.value === "low" || sort?.value === "high") {
+          const av = Number((a.querySelector(".pack-amount")?.textContent || "").match(/\d+/)?.[0] || 0);
+          const bv = Number((b.querySelector(".pack-amount")?.textContent || "").match(/\d+/)?.[0] || 0);
+          return sort.value === "low" ? av-bv : bv-av;
+        }
+        return cards.indexOf(a)-cards.indexOf(b);
+      });
+      ordered.forEach(card => packageGrid.append(card));
+      let visible = 0;
+      cards.forEach(card => {
+        const match = card.textContent.toLowerCase().includes(term);
+        card.hidden = !match;
+        if (match) visible++;
+      });
+      if (feedback) feedback.textContent = visible ? `Showing ${visible} of 3 fictional sample packages.` : "No sample packages match that search.";
+    };
+    search?.addEventListener("input", render);
+    sort?.addEventListener("change", render);
+  }
+
+  const accountButton = document.querySelector("#accountPreview");
+  const dashboard = document.querySelector("#dashboardPreview");
+  if (accountButton && dashboard) {
+    accountButton.addEventListener("click", () => {
+      const open = dashboard.hidden;
+      dashboard.hidden = !open;
+      accountButton.textContent = open ? "Hide dashboard preview" : "Preview account dashboard";
+      const message = document.querySelector("#accountMessage");
+      if (message) message.textContent = open ? "Sample dashboard opened. No account was created or signed in." : "Dashboard preview closed. No account data was saved.";
+      if (open) dashboard.scrollIntoView({behavior:"smooth",block:"nearest"});
+    });
+  }
+
+  const orderList = document.querySelector("#orderList");
+  if (orderList) {
+    const cards = [...orderList.querySelectorAll("[data-order-status]")];
+    const feedback = document.querySelector("#orderResults");
+    document.querySelectorAll("[data-order-filter]").forEach(button => {
+      button.addEventListener("click", () => {
+        const filter = button.dataset.orderFilter;
+        let count = 0;
+        cards.forEach(card => {
+          const show = filter === "all" || card.dataset.orderStatus === filter;
+          card.hidden = !show;
+          if (show) count++;
+          const id = card.querySelector(".order-id b")?.textContent?.replace("#","");
+          const link = card.querySelector(".order-side a");
+          if (link && id) link.href = "order-details.html?order=" + encodeURIComponent(id);
+        });
+        document.querySelectorAll("[data-order-filter]").forEach(item => {
+          const active = item === button;
+          item.classList.toggle("is-active", active);
+          item.setAttribute("aria-pressed", String(active));
+        });
+        if (feedback) feedback.textContent = `Showing ${count} fictional sample record${count === 1 ? "" : "s"}.`;
+      });
+    });
+  }
+
+  const faqSearch = document.querySelector("#faqSearch");
+  const faqList = document.querySelector("#faqList");
+  if (faqSearch && faqList) {
+    const entries = [...faqList.querySelectorAll("details")];
+    const feedback = document.querySelector("#faqResults");
+    faqSearch.addEventListener("input", () => {
+      const term = faqSearch.value.trim().toLowerCase();
+      let count = 0;
+      entries.forEach(entry => {
+        const match = entry.textContent.toLowerCase().includes(term);
+        entry.hidden = !match;
+        if (match) count++;
+      });
+      if (feedback) feedback.textContent = `${count} of 4 sample answers match.`;
+    });
+  }
+
+  const picker = document.querySelector("#sampleOrderPicker");
+  if (picker) {
+    const samples = {
+      "FT-0003": {name:"Popular package",qty:"300 demo units",status:"Illustrative status",statusClass:"status-pending",steps:[["Sample created","Example event · No order submitted","done"],["Awaiting review","Illustrative status only","active"],["Fulfillment","Not connected or available",""]]},
+      "FT-0002": {name:"Starter package",qty:"100 demo units",status:"Example completed",statusClass:"status-complete",steps:[["Sample created","Example event · No order submitted","done"],["Review example","Illustrative review step","done"],["Completed example","No delivery took place","done"]]},
+      "FT-0001": {name:"Premium package",qty:"600 demo units",status:"Example cancelled",statusClass:"status-cancelled",steps:[["Sample created","Example event · No order submitted","done"],["Cancelled example","Illustrative status only","active"],["Fulfillment","Not connected or available",""]]}
+    };
+    const render = () => {
+      const id = picker.value, sample = samples[id];
+      const title = document.querySelector("#detailPackageName");
+      const status = document.querySelector("#detailStatus");
+      const quantity = document.querySelector("#detailQuantity");
+      const reference = document.querySelector("#detailReference");
+      const heading = document.querySelector(".page-title");
+      const timeline = document.querySelector("#detailTimeline");
+      if (title) title.textContent = sample.name;
+      if (status) { status.textContent = sample.status; status.className = "order-status " + sample.statusClass; }
+      if (quantity) quantity.textContent = sample.qty;
+      if (reference) reference.textContent = id + " (fictional)";
+      if (heading) heading.innerHTML = "Order <span>#" + id + ".</span>";
+      if (timeline) timeline.replaceChildren(...sample.steps.map(([name,desc,state]) => {
+        const item=document.createElement("div"); item.className="timeline-item "+state;
+        const b=document.createElement("b"); b.textContent=name;
+        const small=document.createElement("small"); small.textContent=desc;
+        item.append(b,small); return item;
+      }));
+      history.replaceState(null,"","?order="+encodeURIComponent(id));
+    };
+    const requested = new URLSearchParams(location.search).get("order");
+    if (requested && samples[requested]) picker.value=requested;
+    picker.addEventListener("change",render);
+    render();
+  }
+})();
