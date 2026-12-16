@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131c">
+  <meta name="description" content="A demo-only concept for an independent gaming top-up storefront.">
+  <title>Ember Top-up — Demo Storefront</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="demo-ribbon">DEMO PREVIEW · NO REAL ORDERS OR PAYMENTS</div>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="Ember Top-up home"><span class="brand-mark">E</span><span>ember<span class="brand-muted">topup</span></span></a>
+    <nav aria-label="Main navigation"><a href="#catalog">Catalog</a><a href="#how-it-works">How it works</a></nav>
+    <button class="header-action" id="demoNotice">Preview mode <span aria-hidden="true">↗</span></button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> GAMING, MADE SIMPLE</div>
+        <h1>Your next<br><span>match starts here.</span></h1>
+        <p>A clean concept for browsing game top-ups. This preview uses fictional sample packages while regional availability and authorized supply are still being researched.</p>
+        <a class="primary-link" href="#catalog">Explore demo catalog <span aria-hidden="true">↓</span></a>
+        <div class="hero-proof"><span>✦</span> Independent concept <i></i> Mobile-first design</div>
+      </div>
+      <div class="hero-art" aria-label="Abstract gaming-inspired artwork">
+        <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+        <div class="art-glow"></div><div class="art-card"><span class="art-kicker">GAME SPOTLIGHT</span><div class="art-symbol">✦</div><strong>FREE<br>FIRE</strong><span class="art-caption">DEMO CATALOG</span></div>
+        <span class="float-tag tag-top">LEVEL UP</span><span class="float-tag tag-bottom">01 / 01</span>
+      </div>
+    </section>
+
+    <section class="trust-strip" aria-label="Preview limitations">
+      <div><span class="strip-icon">◇</span><span><b>Sample data only</b><small>No live package listings</small></span></div>
+      <div><span class="strip-icon">⌁</span><span><b>No checkout</b><small>No payments or transactions</small></span></div>
+      <div><span class="strip-icon">◎</span><span><b>Region pending</b><small>MEA catalog compatibility unverified</small></span></div>
+    </section>
+
+    <section class="catalog-section" id="catalog">
+      <div class="section-heading"><div><div class="eyebrow">THE FIRST GAME</div><h2>Choose your <span>game.</span></h2></div><span class="section-count">01 GAME · DEMO</span></div>
+      <article class="game-card">
+        <div class="game-visual"><div class="game-emblem">FF</div><span>GAME 001</span></div>
+        <div class="game-info"><div class="game-status"><span></span> DEMO CATALOG</div><h3>Free Fire</h3><p>Diamond package layout preview. These are fictional examples, not purchasable or region-approved products.</p><a href="#packages" class="text-link">View sample packages <span>→</span></a></div>
+        <div class="game-side"><span>AVAILABLE IN</span><b>PREVIEW ONLY</b></div>
+      </article>
+    </section>
+
+    <section class="packages-section" id="packages">
+      <div class="section-heading"><div><div class="eyebrow">SAMPLE SELECTION</div><h2>Find your <span>package.</span></h2></div><span class="section-count">3 FICTIONAL OPTIONS</span></div>
+      <div class="package-grid" id="packageGrid">
+        <article class="package-card"><div class="pack-top"><span class="pack-icon">✧</span><span class="pack-label">SAMPLE A</span></div><h3>Starter</h3><p>Illustrative diamond bundle</p><div class="pack-amount">100 <small>DEMO UNITS</small></div><div class="pack-price">Sample price <b>—</b></div><button class="select-package" data-package="Starter">Preview selection <span>→</span></button></article>
+        <article class="package-card featured"><div class="popular-tag">CONCEPT FEATURE</div><div class="pack-top"><span class="pack-icon">✧✧</span><span class="pack-label">SAMPLE B</span></div><h3>Popular</h3><p>Illustrative diamond bundle</p><div class="pack-amount">300 <small>DEMO UNITS</small></div><div class="pack-price">Sample price <b>—</b></div><button class="select-package" data-package="Popular">Preview selection <span>→</span></button></article>
+        <article class="package-card"><div class="pack-top"><span class="pack-icon">✧✧✧</span><span class="pack-label">SAMPLE C</span></div><h3>Premium</h3><p>Illustrative diamond bundle</p><div class="pack-amount">600 <small>DEMO UNITS</small></div><div class="pack-price">Sample price <b>—</b></div><button class="select-package" data-package="Premium">Preview selection <span>→</span></button></article>
+      </div>
+      <p class="catalog-note"><span>ⓘ</span> Package quantities are fictional UI placeholders. No real Free Fire SKU, price, supplier, or regional compatibility is represented.</p>
+      <div class="selection-panel" id="selectionPanel" hidden aria-live="polite"><div><span class="eyebrow">DEMO SELECTION</span><h3 id="selectionTitle">Package selected</h3><p>This is a visual preview only. No player ID, account information, or payment details are collected.</p></div><button id="clearSelection" class="secondary-button">Clear selection</button></div>
+    </section>
+
+    <section class="how-section" id="how-it-works"><div class="how-copy"><div class="eyebrow">A SIMPLE EXPERIENCE</div><h2>Designed around<br><span>clarity.</span></h2><p>The intended customer journey can be explored visually without connecting to real accounts, suppliers, or payment services.</p></div><div class="steps"><div class="step"><span>01</span><div><b>Explore</b><p>Browse a clear game catalog.</p></div></div><div class="step"><span>02</span><div><b>Compare</b><p>Review package information before choosing.</p></div></div><div class="step"><span>03</span><div><b>Stay informed</b><p>See clear status and support information.</p></div></div></div></section>
+  </main>
+
+  <footer><a class="brand" href="#"><span class="brand-mark">E</span><span>ember<span class="brand-muted">topup</span></span></a><p>Independent gaming storefront concept · Demo only</p><span>© 2026 EMBER TOPUP CONCEPT</span></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
