@@ -5,8 +5,9 @@ A mobile-first, static concept for an independent Ethiopian gaming top-up storef
 ## Status
 - Branch: `prototype/freefire-demo-storefront`
 - Demo-only; fictional sample package quantities and labels.
-- Local-only package selection; no orders, checkout, backend, or authentication.
-- No real prices, Free Fire SKUs, account/player identifiers, personal data, payment data, or supplier API calls.
+- Includes a local-only simulated walkthrough: package selection → review → demo confirmation → reset.
+- The walkthrough does not create orders or collect player IDs, account details, customer data, or payment information.
+- No real prices, Free Fire SKUs, payment data, supplier API calls, or fulfillment.
 
 ## Important gates
 - The stated in-game region is **Middle East and Africa (MEA)**. Compatibility with Garena's **MENA** top-up catalog remains unconfirmed.
@@ -19,4 +20,4 @@ A mobile-first, static concept for an independent Ethiopian gaming top-up storef
 Open `index.html` in a modern browser. The site uses plain HTML, CSS, and JavaScript; no build step is required.
 
 ## Next safe steps
-Review the mobile layout, refine the visual identity and copy, and document requirements/risks. Keep real fulfillment, payments, customer data, and production integrations blocked until regional compatibility, supplier authorization, provider eligibility, and legal requirements are resolved.
+Continue refining the isolated visual demo in small increments. Keep real fulfillment, payments, customer data, and production integrations blocked until regional compatibility, supplier authorization, provider eligibility, and legal requirements are resolved.
