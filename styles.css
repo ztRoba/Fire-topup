@@ -394,3 +394,35 @@ footer{max-width:1140px;margin:auto;padding:0 30px 30px;display:flex;align-items
   .order-side a{font-size:9px;padding:0 9px}
   .order-status{font-size:7px;padding:6px 7px}
 }
+
+/* Phase 2A controls — inherit the approved visual language */
+.demo-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,220px);gap:10px 14px;align-items:end;margin:22px 0 18px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.demo-tools label{display:block;color:var(--muted);font-size:10px;font-weight:700;margin-bottom:7px}
+.demo-tools input,.demo-tools select{width:100%;min-width:0;min-height:42px;padding:0 12px;border:1px solid #526178;border-radius:8px;background:#151e2c;color:var(--text);font:500 11px Inter,sans-serif}
+.demo-tools input:focus,.demo-tools select:focus{outline:2px solid #e45a55;outline-offset:2px}
+.tool-feedback{grid-column:1/-1;margin:0;color:var(--subtle);font-size:9px;line-height:1.6}
+.filter-chips{display:flex;flex-wrap:wrap;gap:7px}
+.filter-chip{min-height:34px;padding:0 11px;border:1px solid #526178;border-radius:8px;background:#202b3c;color:#dce4ef;font-size:10px;font-weight:700;cursor:pointer}
+.filter-chip span{margin-left:5px;color:#ffaaa4}
+.filter-chip.is-active{border-color:#e45a55;background:#3a252d;color:#fff}
+.dashboard-preview{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.dashboard-preview h3{margin:8px 0 14px;font:800 18px Manrope,sans-serif}
+.dashboard-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}
+.dashboard-stats>div{min-width:0;padding:12px;border:1px solid var(--line);border-radius:9px;background:#151e2c}
+.dashboard-stats b,.dashboard-stats span{display:block}
+.dashboard-stats b{font:800 17px Manrope,sans-serif;color:#ff8d86}
+.dashboard-stats span{margin-top:5px;color:var(--subtle);font-size:8px;line-height:1.4}
+.dashboard-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.dashboard-actions a{min-height:38px}
+.faq-tools{grid-template-columns:minmax(0,1fr)}
+.order-tools{grid-template-columns:minmax(0,1fr)}
+.timeline-picker{grid-template-columns:minmax(0,1fr);margin-top:18px}
+[hidden]{display:none!important}
+@media(max-width:560px){
+ .demo-tools{grid-template-columns:minmax(0,1fr);padding:13px}
+ .tool-feedback{grid-column:1}
+ .filter-chips{gap:6px}
+ .filter-chip{flex:1 1 auto}
+ .dashboard-stats{gap:6px}
+ .dashboard-stats>div{padding:9px}
+}
