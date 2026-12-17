@@ -82,6 +82,30 @@ function initFireTopupPage() {
     });
   }
   
+  const packageDetailPage = document.querySelector("#packageDetail");
+  if (packageDetailPage) {
+    const samples = {
+      Starter: { name: "Starter", quantity: 100, label: "SAMPLE A", description: "An illustrative small bundle for the storefront concept." },
+      Popular: { name: "Popular", quantity: 300, label: "SAMPLE B", description: "An illustrative medium bundle for the storefront concept." },
+      Premium: { name: "Premium", quantity: 600, label: "SAMPLE C", description: "An illustrative large bundle for the storefront concept." }
+    };
+    const requested = new URLSearchParams(location.search).get("package");
+    const sample = samples[requested] || samples.Starter;
+    const name = document.querySelector("#detailPackageName");
+    const quantity = document.querySelector("#detailPackageQuantity");
+    const label = document.querySelector("#detailPackageLabel");
+    const description = document.querySelector("#detailPackageDescription");
+    const heading = document.querySelector("#packageDetailHeading");
+    const previewButton = document.querySelector("#previewDetailPackage");
+    if (name) name.textContent = sample.name;
+    if (quantity) quantity.textContent = sample.quantity + " DEMO UNITS";
+    if (label) label.textContent = sample.label;
+    if (description) description.textContent = sample.description;
+    if (heading) heading.innerHTML = sample.name + " <span>sample.</span>";
+    if (previewButton) previewButton.dataset.package = sample.name;
+    document.title = sample.name + " — Package Details | Fire Top-up Demo";
+  }
+
   /* Phase 2A — local-only demo interactions */
   (() => {
     const packageGrid = document.querySelector("#catalogPackageGrid");
@@ -273,6 +297,9 @@ initFireTopupPage();
     if (active) active.setAttribute("aria-current", "page");
     if (url.pathname.endsWith("order-details.html")) {
       document.querySelector('.site-header a[href$="orders.html"]')?.setAttribute("aria-current", "page");
+    }
+    if (url.pathname.endsWith("package-details.html")) {
+      document.querySelector('.site-header a[href$="catalog.html"]')?.setAttribute("aria-current", "page");
     }
   }
 
