@@ -82,16 +82,6 @@ function initFireTopupPage() {
     });
   }
   
-  const accountPreview = document.querySelector("#accountPreview");
-  if (accountPreview) {
-    accountPreview.addEventListener("click", () => {
-      const message = document.querySelector("#accountMessage");
-      if (message) message.textContent = "Dashboard preview opened. This is a guest-only demonstration; no account was created or signed in.";
-      accountPreview.textContent = "Dashboard preview shown";
-      accountPreview.disabled = true;
-    });
-  }
-  
   /* Phase 2A — local-only demo interactions */
   (() => {
     const packageGrid = document.querySelector("#catalogPackageGrid");
