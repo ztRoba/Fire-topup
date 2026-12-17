@@ -5,6 +5,7 @@ A mobile-first, static concept for an independent gaming top-up storefront.
 ## Pages in this demo
 - `index.html` — storefront homepage and introduction.
 - `catalog.html` — fictional Free Fire sample package catalog.
+- `package-details.html` — fictional package detail previews with no real prices or account inputs.
 - `account.html` — guest-only account dashboard preview; no real sign-in or credentials.
 - `orders.html` — fictional order-history examples.
 - `order-details.html` — sample order detail and illustrative status timeline.
@@ -35,3 +36,9 @@ A mobile-first, static concept for an independent gaming top-up storefront.
 
 ## Preview
 Open `index.html` in a modern browser. The site uses plain HTML, CSS, and JavaScript; no build step is required.
+
+## Phase 2B — package detail experience
+- Each fictional sample package links to a dedicated detail page from the homepage and catalog.
+- The detail page displays sample-only descriptions and quantities, while clearly marking price, account-region compatibility, and supply as unavailable or unverified.
+- Package selection continues into the existing local-only review/confirmation walkthrough.
+- No real SKU, price, Player ID, personal data, account, payment, supplier call, order, or fulfillment is connected.
