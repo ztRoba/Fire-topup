@@ -217,94 +217,125 @@ function initFireTopupPage() {
 
 initFireTopupPage();
 
-/* Instant in-site navigation: fetch and swap only the page content. */
+/* Fast same-origin navigation: cache destination documents and swap the page body. */
 (() => {
   const pageCache = new Map();
   const pending = new Map();
+  let navigationId = 0;
   const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
   const canWarm = !connection?.saveData && !/(^|-)2g$/.test(connection?.effectiveType || "");
 
   function isLocalPage(url) {
-    return url.origin === location.origin && /\\.html$/.test(url.pathname);
+    return url.origin === location.origin && /\.html$/.test(url.pathname);
+  }
+
+  function cacheKey(url) {
+    return url.pathname + url.search;
   }
 
   function fetchPage(url) {
-    const key = url.pathname + url.search;
+    const key = cacheKey(url);
     if (pageCache.has(key)) return Promise.resolve(pageCache.get(key));
     if (pending.has(key)) return pending.get(key);
-    const request = fetch(url.href, { credentials: "same-origin" })
-      .then(response => {
-        if (!response.ok) throw new Error("Page request failed");
-        return response.text();
-      })
-      .then(html => {
-        const parsed = new DOMParser().parseFromString(html, "text/html");
-        const main = parsed.querySelector("main");
-        if (!main) throw new Error("Page content missing");
-        const result = { main, title: parsed.title, pathname: url.pathname };
-        pageCache.set(key, result);
-        return result;
-      })
-      .finally(() => pending.delete(key));
+
+    const request = fetch(url.href, {
+      credentials: "same-origin",
+      cache: "force-cache"
+    }).then(response => {
+      if (!response.ok) throw new Error("Page request failed: " + response.status);
+      return response.text();
+    }).then(html => {
+      const parsed = new DOMParser().parseFromString(html, "text/html");
+      const main = parsed.querySelector("main");
+      if (!main) throw new Error("Destination page has no main content");
+      const page = { main, title: parsed.title };
+      pageCache.set(key, page);
+      if (pageCache.size > 12) pageCache.delete(pageCache.keys().next().value);
+      return page;
+    }).finally(() => pending.delete(key));
+
     pending.set(key, request);
     return request;
   }
 
   function warmLinks() {
     if (!canWarm) return;
-    document.querySelectorAll(".site-header a[href]").forEach(link => {
+    const urls = new Map();
+    document.querySelectorAll("a[href]").forEach(link => {
       try {
         const url = new URL(link.href, location.href);
-        if (isLocalPage(url) && url.pathname !== location.pathname) fetchPage(url).catch(() => {});
+        if (isLocalPage(url) && url.pathname !== location.pathname) {
+          urls.set(cacheKey(url), url);
+        }
       } catch {}
     });
+    urls.forEach(url => fetchPage(url).catch(() => {}));
+  }
+
+  function updateActiveNavigation(url) {
+    document.querySelectorAll(".site-header a[aria-current='page']").forEach(link => {
+      link.removeAttribute("aria-current");
+    });
+    const active = [...document.querySelectorAll(".site-header a[href]")].find(link => {
+      try { return new URL(link.href, location.href).pathname === url.pathname; }
+      catch { return false; }
+    });
+    if (active) active.setAttribute("aria-current", "page");
+    if (url.pathname.endsWith("order-details.html")) {
+      document.querySelector('.site-header a[href$="orders.html"]')?.setAttribute("aria-current", "page");
+    }
   }
 
   async function navigate(url, push = true) {
-    const main = document.querySelector("main");
-    if (!main) { location.href = url.href; return; }
-    main.setAttribute("aria-busy", "true");
+    const thisNavigation = ++navigationId;
+    const currentMain = document.querySelector("main");
+    if (!currentMain) { location.href = url.href; return; }
+
     try {
       const page = await fetchPage(url);
+      if (thisNavigation !== navigationId) return;
+
       const freshMain = page.main.cloneNode(true);
       const swap = () => {
-        main.replaceWith(freshMain);
+        const oldMain = document.querySelector("main");
+        if (!oldMain) { location.href = url.href; return; }
+        oldMain.replaceWith(freshMain);
         document.title = page.title;
-        document.querySelectorAll(".site-header a[aria-current='page']").forEach(a => a.removeAttribute("aria-current"));
-        const active = [...document.querySelectorAll(".site-header a[href]")].find(a => {
-          try { return new URL(a.href, location.href).pathname === url.pathname; } catch { return false; }
-        });
-        if (active) active.setAttribute("aria-current", "page");
-        if (url.pathname.endsWith("order-details.html")) {
-          const orders = document.querySelector('.site-header a[href$="orders.html"]');
-          if (orders) orders.setAttribute("aria-current", "page");
-        }
+        updateActiveNavigation(url);
+
         if (push) history.pushState({ fireTopup: true }, "", url.pathname + url.search + url.hash);
         else history.replaceState({ fireTopup: true }, "", url.pathname + url.search + url.hash);
+
         initFireTopupPage();
-        freshMain.removeAttribute("aria-busy");
-        window.scrollTo({ top: 0, behavior: "instant" });
+        window.scrollTo(0, 0);
         if (canWarm) requestAnimationFrame(warmLinks);
       };
-      if (document.startViewTransition) document.startViewTransition(swap);
-      else swap();
+
+      if (document.startViewTransition) {
+        document.startViewTransition(swap);
+      } else {
+        swap();
+      }
     } catch (error) {
       location.href = url.href;
     }
   }
 
   document.addEventListener("click", event => {
-    const link = event.target.closest(".site-header a[href]");
-    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target === "_blank" || link.hasAttribute("download")) return;
+    const link = event.target.closest("a[href]");
+    if (!link || event.defaultPrevented || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+        link.target === "_blank" || link.hasAttribute("download")) return;
+
     const url = new URL(link.href, location.href);
     if (!isLocalPage(url)) return;
+
     event.preventDefault();
     navigate(url);
   });
 
   window.addEventListener("popstate", () => navigate(new URL(location.href), false));
-  if (canWarm) {
-    const schedule = window.requestIdleCallback || (callback => window.setTimeout(callback, 100));
-    schedule(warmLinks, { timeout: 800 });
-  }
+
+  // Start warming all internal HTML destinations immediately, not after an idle callback.
+  warmLinks();
 })();
