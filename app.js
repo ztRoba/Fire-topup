@@ -212,3 +212,41 @@ if (accountPreview) {
     render();
   }
 })();
+
+/* Navigation performance — warm the small static pages before they're opened. */
+(() => {
+  const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  if (connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType || "")) return;
+
+  const links = [...document.querySelectorAll(".site-header a[href]")];
+  const destinations = [...new Set(links.map(link => {
+    try {
+      const url = new URL(link.href, location.href);
+      return url.origin === location.origin && /\.html$/.test(url.pathname) ? url.href : null;
+    } catch {
+      return null;
+    }
+  }).filter(Boolean))];
+
+  const warmed = new Set();
+  const warm = (href) => {
+    if (!href || warmed.has(href)) return;
+    warmed.add(href);
+    const hint = document.createElement("link");
+    hint.rel = "prefetch";
+    hint.as = "document";
+    hint.href = href;
+    document.head.append(hint);
+  };
+
+  // Warm destinations during idle time so a tap can use the browser cache.
+  const schedule = window.requestIdleCallback || ((callback) => window.setTimeout(callback, 180));
+  schedule(() => destinations.forEach(warm), { timeout: 1200 });
+
+  // If a destination wasn't prefetched, start warming it as soon as it is touched/focused.
+  links.forEach(link => {
+    link.addEventListener("pointerenter", () => warm(link.href), { passive: true });
+    link.addEventListener("focus", () => warm(link.href), { passive: true });
+    link.addEventListener("touchstart", () => warm(link.href), { passive: true, once: true });
+  });
+})();
