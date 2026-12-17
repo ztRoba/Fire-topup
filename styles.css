@@ -473,3 +473,11 @@ footer{max-width:1140px;margin:auto;padding:0 30px 30px;display:flex;align-items
 @media(prefers-reduced-motion:reduce){
  .site-header nav a,.site-header nav a .nav-icon{transition:none}
 }
+
+
+/* Phase 2B — package detail links and responsive detail page */
+.package-detail-link{display:inline-flex;align-items:center;gap:7px;margin-top:12px;font-size:10px;font-weight:700}
+.package-detail-layout .panel-card{min-width:0}
+.package-detail-layout .pack-amount{margin:20px 0 12px}
+.package-detail-layout .select-package{width:100%;margin-top:16px}
+.package-detail-layout .section-count{white-space:nowrap}
