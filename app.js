@@ -1,252 +1,310 @@
-const toast = document.querySelector("#toast");
-function showToast(message) {
-  if (!toast) return;
-  toast.textContent = message;
-  toast.classList.add("show");
-  window.clearTimeout(showToast.timer);
-  showToast.timer = window.setTimeout(() => toast.classList.remove("show"), 2600);
-}
-
-const selectionPanel = document.querySelector("#selectionPanel");
-const selectionTitle = document.querySelector("#selectionTitle");
-const clearSelection = document.querySelector("#clearSelection");
-if (selectionPanel && selectionTitle && clearSelection) {
-  let selectedPackage = "";
-  function makeStagePanel(id, eyebrowText, headingText, bodyText, buttonText) {
-    const panel = document.createElement("section");
-    panel.className = "selection-panel demo-stage";
-    panel.id = id;
-    panel.hidden = true;
-    const copy = document.createElement("div");
-    const eyebrow = document.createElement("span");
-    eyebrow.className = "eyebrow";
-    eyebrow.textContent = eyebrowText;
-    const heading = document.createElement("h3");
-    heading.textContent = headingText;
-    const body = document.createElement("p");
-    body.textContent = bodyText;
-    copy.append(eyebrow, heading, body);
-    const action = document.createElement("button");
-    action.className = "secondary-button";
-    action.type = "button";
-    action.textContent = buttonText;
-    panel.append(copy, action);
-    return { panel, heading, body, action };
+function initFireTopupPage() {
+  const toast = document.querySelector("#toast");
+  function showToast(message) {
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add("show");
+    window.clearTimeout(showToast.timer);
+    showToast.timer = window.setTimeout(() => toast.classList.remove("show"), 2600);
   }
-  const continueButton = document.createElement("button");
-  continueButton.className = "demo-next";
-  continueButton.type = "button";
-  continueButton.textContent = "Continue to demo review →";
-  selectionPanel.querySelector("div")?.append(continueButton);
-  const review = makeStagePanel("reviewPanel","STEP 2 · REVIEW","Demo order review","This is a visual walkthrough only. No personal or payment details are requested.","Show demo confirmation");
-  selectionPanel.after(review.panel);
-  const confirmation = makeStagePanel("confirmationPanel","STEP 3 · COMPLETE","Demo walkthrough complete","Nothing was submitted. No order or payment was created.","Start again");
-  review.panel.after(confirmation.panel);
-  function resetFlow() {
-    selectionPanel.hidden = true;
-    review.panel.hidden = true;
-    confirmation.panel.hidden = true;
-    selectedPackage = "";
-  }
-  document.querySelectorAll(".select-package").forEach((button) => {
-    button.addEventListener("click", () => {
-      selectedPackage = button.dataset.package || "Sample";
-      selectionTitle.textContent = selectedPackage + " sample package";
-      selectionPanel.hidden = false;
+  
+  const selectionPanel = document.querySelector("#selectionPanel");
+  const selectionTitle = document.querySelector("#selectionTitle");
+  const clearSelection = document.querySelector("#clearSelection");
+  if (selectionPanel && selectionTitle && clearSelection) {
+    let selectedPackage = "";
+    function makeStagePanel(id, eyebrowText, headingText, bodyText, buttonText) {
+      const panel = document.createElement("section");
+      panel.className = "selection-panel demo-stage";
+      panel.id = id;
+      panel.hidden = true;
+      const copy = document.createElement("div");
+      const eyebrow = document.createElement("span");
+      eyebrow.className = "eyebrow";
+      eyebrow.textContent = eyebrowText;
+      const heading = document.createElement("h3");
+      heading.textContent = headingText;
+      const body = document.createElement("p");
+      body.textContent = bodyText;
+      copy.append(eyebrow, heading, body);
+      const action = document.createElement("button");
+      action.className = "secondary-button";
+      action.type = "button";
+      action.textContent = buttonText;
+      panel.append(copy, action);
+      return { panel, heading, body, action };
+    }
+    const continueButton = document.createElement("button");
+    continueButton.className = "demo-next";
+    continueButton.type = "button";
+    continueButton.textContent = "Continue to demo review →";
+    selectionPanel.querySelector("div")?.append(continueButton);
+    const review = makeStagePanel("reviewPanel","STEP 2 · REVIEW","Demo order review","This is a visual walkthrough only. No personal or payment details are requested.","Show demo confirmation");
+    selectionPanel.after(review.panel);
+    const confirmation = makeStagePanel("confirmationPanel","STEP 3 · COMPLETE","Demo walkthrough complete","Nothing was submitted. No order or payment was created.","Start again");
+    review.panel.after(confirmation.panel);
+    function resetFlow() {
+      selectionPanel.hidden = true;
       review.panel.hidden = true;
       confirmation.panel.hidden = true;
-      selectionPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    });
-  });
-  continueButton.addEventListener("click", () => {
-    if (!selectedPackage) return;
-    review.heading.textContent = selectedPackage + " sample package";
-    review.body.textContent = "Illustrative package only · Sample quantity · No price · No player details collected. This review does not create an order.";
-    review.panel.hidden = false;
-    confirmation.panel.hidden = true;
-    review.panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  });
-  review.action.addEventListener("click", () => {
-    confirmation.body.textContent = "You previewed the " + selectedPackage + " sample package. Nothing was submitted: no order, payment, account change, or fulfillment took place.";
-    confirmation.panel.hidden = false;
-    confirmation.panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  });
-  confirmation.action.addEventListener("click", () => {
-    resetFlow();
-    showToast("Demo walkthrough reset. No order was created.");
-  });
-  clearSelection.addEventListener("click", () => {
-    resetFlow();
-    showToast("Demo selection cleared.");
-  });
-}
-
-const accountPreview = document.querySelector("#accountPreview");
-if (accountPreview) {
-  accountPreview.addEventListener("click", () => {
-    const message = document.querySelector("#accountMessage");
-    if (message) message.textContent = "Dashboard preview opened. This is a guest-only demonstration; no account was created or signed in.";
-    accountPreview.textContent = "Dashboard preview shown";
-    accountPreview.disabled = true;
-  });
-}
-
-/* Phase 2A — local-only demo interactions */
-(() => {
-  const packageGrid = document.querySelector("#catalogPackageGrid");
-  if (packageGrid) {
-    const search = document.querySelector("#packageSearch");
-    const sort = document.querySelector("#packageSort");
-    const feedback = document.querySelector("#packageResults");
-    const cards = [...packageGrid.querySelectorAll(".package-card")];
-    const render = () => {
-      const term = (search?.value || "").trim().toLowerCase();
-      const ordered = [...cards].sort((a,b) => {
-        if (sort?.value === "low" || sort?.value === "high") {
-          const av = Number((a.querySelector(".pack-amount")?.textContent || "").match(/\d+/)?.[0] || 0);
-          const bv = Number((b.querySelector(".pack-amount")?.textContent || "").match(/\d+/)?.[0] || 0);
-          return sort.value === "low" ? av-bv : bv-av;
-        }
-        return cards.indexOf(a)-cards.indexOf(b);
-      });
-      ordered.forEach(card => packageGrid.append(card));
-      let visible = 0;
-      cards.forEach(card => {
-        const match = card.textContent.toLowerCase().includes(term);
-        card.hidden = !match;
-        if (match) visible++;
-      });
-      if (feedback) feedback.textContent = visible ? `Showing ${visible} of 3 fictional sample packages.` : "No sample packages match that search.";
-    };
-    search?.addEventListener("input", render);
-    sort?.addEventListener("change", render);
-  }
-
-  const accountButton = document.querySelector("#accountPreview");
-  const dashboard = document.querySelector("#dashboardPreview");
-  if (accountButton && dashboard) {
-    accountButton.addEventListener("click", () => {
-      const open = dashboard.hidden;
-      dashboard.hidden = !open;
-      accountButton.textContent = open ? "Hide dashboard preview" : "Preview account dashboard";
-      const message = document.querySelector("#accountMessage");
-      if (message) message.textContent = open ? "Sample dashboard opened. No account was created or signed in." : "Dashboard preview closed. No account data was saved.";
-      if (open) dashboard.scrollIntoView({behavior:"smooth",block:"nearest"});
-    });
-  }
-
-  const orderList = document.querySelector("#orderList");
-  if (orderList) {
-    const cards = [...orderList.querySelectorAll("[data-order-status]")];
-    const feedback = document.querySelector("#orderResults");
-    document.querySelectorAll("[data-order-filter]").forEach(button => {
-      button.addEventListener("click", () => {
-        const filter = button.dataset.orderFilter;
-        let count = 0;
-        cards.forEach(card => {
-          const show = filter === "all" || card.dataset.orderStatus === filter;
-          card.hidden = !show;
-          if (show) count++;
-          const id = card.querySelector(".order-id b")?.textContent?.replace("#","");
-          const link = card.querySelector(".order-side a");
-          if (link && id) link.href = "order-details.html?order=" + encodeURIComponent(id);
-        });
-        document.querySelectorAll("[data-order-filter]").forEach(item => {
-          const active = item === button;
-          item.classList.toggle("is-active", active);
-          item.setAttribute("aria-pressed", String(active));
-        });
-        if (feedback) feedback.textContent = `Showing ${count} fictional sample record${count === 1 ? "" : "s"}.`;
-      });
-    });
-  }
-
-  const faqSearch = document.querySelector("#faqSearch");
-  const faqList = document.querySelector("#faqList");
-  if (faqSearch && faqList) {
-    const entries = [...faqList.querySelectorAll("details")];
-    const feedback = document.querySelector("#faqResults");
-    faqSearch.addEventListener("input", () => {
-      const term = faqSearch.value.trim().toLowerCase();
-      let count = 0;
-      entries.forEach(entry => {
-        const match = entry.textContent.toLowerCase().includes(term);
-        entry.hidden = !match;
-        if (match) count++;
-      });
-      if (feedback) feedback.textContent = `${count} of 4 sample answers match.`;
-    });
-  }
-
-  const picker = document.querySelector("#sampleOrderPicker");
-  if (picker) {
-    const samples = {
-      "FT-0003": {name:"Popular package",qty:"300 demo units",status:"Illustrative status",statusClass:"status-pending",steps:[["Sample created","Example event · No order submitted","done"],["Awaiting review","Illustrative status only","active"],["Fulfillment","Not connected or available",""]]},
-      "FT-0002": {name:"Starter package",qty:"100 demo units",status:"Example completed",statusClass:"status-complete",steps:[["Sample created","Example event · No order submitted","done"],["Review example","Illustrative review step","done"],["Completed example","No delivery took place","done"]]},
-      "FT-0001": {name:"Premium package",qty:"600 demo units",status:"Example cancelled",statusClass:"status-cancelled",steps:[["Sample created","Example event · No order submitted","done"],["Cancelled example","Illustrative status only","active"],["Fulfillment","Not connected or available",""]]}
-    };
-    const render = () => {
-      const id = picker.value, sample = samples[id];
-      const title = document.querySelector("#detailPackageName");
-      const status = document.querySelector("#detailStatus");
-      const quantity = document.querySelector("#detailQuantity");
-      const reference = document.querySelector("#detailReference");
-      const heading = document.querySelector(".page-title");
-      const timeline = document.querySelector("#detailTimeline");
-      if (title) title.textContent = sample.name;
-      if (status) { status.textContent = sample.status; status.className = "order-status " + sample.statusClass; }
-      if (quantity) quantity.textContent = sample.qty;
-      if (reference) reference.textContent = id + " (fictional)";
-      if (heading) heading.innerHTML = "Order <span>#" + id + ".</span>";
-      if (timeline) timeline.replaceChildren(...sample.steps.map(([name,desc,state]) => {
-        const item=document.createElement("div"); item.className="timeline-item "+state;
-        const b=document.createElement("b"); b.textContent=name;
-        const small=document.createElement("small"); small.textContent=desc;
-        item.append(b,small); return item;
-      }));
-      history.replaceState(null,"","?order="+encodeURIComponent(id));
-    };
-    const requested = new URLSearchParams(location.search).get("order");
-    if (requested && samples[requested]) picker.value=requested;
-    picker.addEventListener("change",render);
-    render();
-  }
-})();
-
-/* Navigation performance — warm the small static pages before they're opened. */
-(() => {
-  const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-  if (connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType || "")) return;
-
-  const links = [...document.querySelectorAll(".site-header a[href]")];
-  const destinations = [...new Set(links.map(link => {
-    try {
-      const url = new URL(link.href, location.href);
-      return url.origin === location.origin && /\.html$/.test(url.pathname) ? url.href : null;
-    } catch {
-      return null;
+      selectedPackage = "";
     }
-  }).filter(Boolean))];
+    document.querySelectorAll(".select-package").forEach((button) => {
+      button.addEventListener("click", () => {
+        selectedPackage = button.dataset.package || "Sample";
+        selectionTitle.textContent = selectedPackage + " sample package";
+        selectionPanel.hidden = false;
+        review.panel.hidden = true;
+        confirmation.panel.hidden = true;
+        selectionPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    });
+    continueButton.addEventListener("click", () => {
+      if (!selectedPackage) return;
+      review.heading.textContent = selectedPackage + " sample package";
+      review.body.textContent = "Illustrative package only · Sample quantity · No price · No player details collected. This review does not create an order.";
+      review.panel.hidden = false;
+      confirmation.panel.hidden = true;
+      review.panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+    review.action.addEventListener("click", () => {
+      confirmation.body.textContent = "You previewed the " + selectedPackage + " sample package. Nothing was submitted: no order, payment, account change, or fulfillment took place.";
+      confirmation.panel.hidden = false;
+      confirmation.panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+    confirmation.action.addEventListener("click", () => {
+      resetFlow();
+      showToast("Demo walkthrough reset. No order was created.");
+    });
+    clearSelection.addEventListener("click", () => {
+      resetFlow();
+      showToast("Demo selection cleared.");
+    });
+  }
+  
+  const accountPreview = document.querySelector("#accountPreview");
+  if (accountPreview) {
+    accountPreview.addEventListener("click", () => {
+      const message = document.querySelector("#accountMessage");
+      if (message) message.textContent = "Dashboard preview opened. This is a guest-only demonstration; no account was created or signed in.";
+      accountPreview.textContent = "Dashboard preview shown";
+      accountPreview.disabled = true;
+    });
+  }
+  
+  /* Phase 2A — local-only demo interactions */
+  (() => {
+    const packageGrid = document.querySelector("#catalogPackageGrid");
+    if (packageGrid) {
+      const search = document.querySelector("#packageSearch");
+      const sort = document.querySelector("#packageSort");
+      const feedback = document.querySelector("#packageResults");
+      const cards = [...packageGrid.querySelectorAll(".package-card")];
+      const render = () => {
+        const term = (search?.value || "").trim().toLowerCase();
+        const ordered = [...cards].sort((a,b) => {
+          if (sort?.value === "low" || sort?.value === "high") {
+            const av = Number((a.querySelector(".pack-amount")?.textContent || "").match(/\d+/)?.[0] || 0);
+            const bv = Number((b.querySelector(".pack-amount")?.textContent || "").match(/\d+/)?.[0] || 0);
+            return sort.value === "low" ? av-bv : bv-av;
+          }
+          return cards.indexOf(a)-cards.indexOf(b);
+        });
+        ordered.forEach(card => packageGrid.append(card));
+        let visible = 0;
+        cards.forEach(card => {
+          const match = card.textContent.toLowerCase().includes(term);
+          card.hidden = !match;
+          if (match) visible++;
+        });
+        if (feedback) feedback.textContent = visible ? `Showing ${visible} of 3 fictional sample packages.` : "No sample packages match that search.";
+      };
+      search?.addEventListener("input", render);
+      sort?.addEventListener("change", render);
+    }
+  
+    const accountButton = document.querySelector("#accountPreview");
+    const dashboard = document.querySelector("#dashboardPreview");
+    if (accountButton && dashboard) {
+      accountButton.addEventListener("click", () => {
+        const open = dashboard.hidden;
+        dashboard.hidden = !open;
+        accountButton.textContent = open ? "Hide dashboard preview" : "Preview account dashboard";
+        const message = document.querySelector("#accountMessage");
+        if (message) message.textContent = open ? "Sample dashboard opened. No account was created or signed in." : "Dashboard preview closed. No account data was saved.";
+        if (open) dashboard.scrollIntoView({behavior:"smooth",block:"nearest"});
+      });
+    }
+  
+    const orderList = document.querySelector("#orderList");
+    if (orderList) {
+      const cards = [...orderList.querySelectorAll("[data-order-status]")];
+      const feedback = document.querySelector("#orderResults");
+      document.querySelectorAll("[data-order-filter]").forEach(button => {
+        button.addEventListener("click", () => {
+          const filter = button.dataset.orderFilter;
+          let count = 0;
+          cards.forEach(card => {
+            const show = filter === "all" || card.dataset.orderStatus === filter;
+            card.hidden = !show;
+            if (show) count++;
+            const id = card.querySelector(".order-id b")?.textContent?.replace("#","");
+            const link = card.querySelector(".order-side a");
+            if (link && id) link.href = "order-details.html?order=" + encodeURIComponent(id);
+          });
+          document.querySelectorAll("[data-order-filter]").forEach(item => {
+            const active = item === button;
+            item.classList.toggle("is-active", active);
+            item.setAttribute("aria-pressed", String(active));
+          });
+          if (feedback) feedback.textContent = `Showing ${count} fictional sample record${count === 1 ? "" : "s"}.`;
+        });
+      });
+    }
+  
+    const faqSearch = document.querySelector("#faqSearch");
+    const faqList = document.querySelector("#faqList");
+    if (faqSearch && faqList) {
+      const entries = [...faqList.querySelectorAll("details")];
+      const feedback = document.querySelector("#faqResults");
+      faqSearch.addEventListener("input", () => {
+        const term = faqSearch.value.trim().toLowerCase();
+        let count = 0;
+        entries.forEach(entry => {
+          const match = entry.textContent.toLowerCase().includes(term);
+          entry.hidden = !match;
+          if (match) count++;
+        });
+        if (feedback) feedback.textContent = `${count} of 4 sample answers match.`;
+      });
+    }
+  
+    const picker = document.querySelector("#sampleOrderPicker");
+    if (picker) {
+      const samples = {
+        "FT-0003": {name:"Popular package",qty:"300 demo units",status:"Illustrative status",statusClass:"status-pending",steps:[["Sample created","Example event · No order submitted","done"],["Awaiting review","Illustrative status only","active"],["Fulfillment","Not connected or available",""]]},
+        "FT-0002": {name:"Starter package",qty:"100 demo units",status:"Example completed",statusClass:"status-complete",steps:[["Sample created","Example event · No order submitted","done"],["Review example","Illustrative review step","done"],["Completed example","No delivery took place","done"]]},
+        "FT-0001": {name:"Premium package",qty:"600 demo units",status:"Example cancelled",statusClass:"status-cancelled",steps:[["Sample created","Example event · No order submitted","done"],["Cancelled example","Illustrative status only","active"],["Fulfillment","Not connected or available",""]]}
+      };
+      const render = () => {
+        const id = picker.value, sample = samples[id];
+        const title = document.querySelector("#detailPackageName");
+        const status = document.querySelector("#detailStatus");
+        const quantity = document.querySelector("#detailQuantity");
+        const reference = document.querySelector("#detailReference");
+        const heading = document.querySelector(".page-title");
+        const timeline = document.querySelector("#detailTimeline");
+        if (title) title.textContent = sample.name;
+        if (status) { status.textContent = sample.status; status.className = "order-status " + sample.statusClass; }
+        if (quantity) quantity.textContent = sample.qty;
+        if (reference) reference.textContent = id + " (fictional)";
+        if (heading) heading.innerHTML = "Order <span>#" + id + ".</span>";
+        if (timeline) timeline.replaceChildren(...sample.steps.map(([name,desc,state]) => {
+          const item=document.createElement("div"); item.className="timeline-item "+state;
+          const b=document.createElement("b"); b.textContent=name;
+          const small=document.createElement("small"); small.textContent=desc;
+          item.append(b,small); return item;
+        }));
+        history.replaceState(null,"","?order="+encodeURIComponent(id));
+      };
+      const requested = new URLSearchParams(location.search).get("order");
+      if (requested && samples[requested]) picker.value=requested;
+      picker.addEventListener("change",render);
+      render();
+    }
+  })();
+}
 
-  const warmed = new Set();
-  const warm = (href) => {
-    if (!href || warmed.has(href)) return;
-    warmed.add(href);
-    const hint = document.createElement("link");
-    hint.rel = "prefetch";
-    hint.as = "document";
-    hint.href = href;
-    document.head.append(hint);
-  };
+initFireTopupPage();
 
-  // Warm destinations during idle time so a tap can use the browser cache.
-  const schedule = window.requestIdleCallback || ((callback) => window.setTimeout(callback, 180));
-  schedule(() => destinations.forEach(warm), { timeout: 1200 });
+/* Instant in-site navigation: fetch and swap only the page content. */
+(() => {
+  const pageCache = new Map();
+  const pending = new Map();
+  const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  const canWarm = !connection?.saveData && !/(^|-)2g$/.test(connection?.effectiveType || "");
 
-  // If a destination wasn't prefetched, start warming it as soon as it is touched/focused.
-  links.forEach(link => {
-    link.addEventListener("pointerenter", () => warm(link.href), { passive: true });
-    link.addEventListener("focus", () => warm(link.href), { passive: true });
-    link.addEventListener("touchstart", () => warm(link.href), { passive: true, once: true });
+  function isLocalPage(url) {
+    return url.origin === location.origin && /\\.html$/.test(url.pathname);
+  }
+
+  function fetchPage(url) {
+    const key = url.pathname + url.search;
+    if (pageCache.has(key)) return Promise.resolve(pageCache.get(key));
+    if (pending.has(key)) return pending.get(key);
+    const request = fetch(url.href, { credentials: "same-origin" })
+      .then(response => {
+        if (!response.ok) throw new Error("Page request failed");
+        return response.text();
+      })
+      .then(html => {
+        const parsed = new DOMParser().parseFromString(html, "text/html");
+        const main = parsed.querySelector("main");
+        if (!main) throw new Error("Page content missing");
+        const result = { main, title: parsed.title, pathname: url.pathname };
+        pageCache.set(key, result);
+        return result;
+      })
+      .finally(() => pending.delete(key));
+    pending.set(key, request);
+    return request;
+  }
+
+  function warmLinks() {
+    if (!canWarm) return;
+    document.querySelectorAll(".site-header a[href]").forEach(link => {
+      try {
+        const url = new URL(link.href, location.href);
+        if (isLocalPage(url) && url.pathname !== location.pathname) fetchPage(url).catch(() => {});
+      } catch {}
+    });
+  }
+
+  async function navigate(url, push = true) {
+    const main = document.querySelector("main");
+    if (!main) { location.href = url.href; return; }
+    main.setAttribute("aria-busy", "true");
+    try {
+      const page = await fetchPage(url);
+      const freshMain = page.main.cloneNode(true);
+      const swap = () => {
+        main.replaceWith(freshMain);
+        document.title = page.title;
+        document.querySelectorAll(".site-header a[aria-current='page']").forEach(a => a.removeAttribute("aria-current"));
+        const active = [...document.querySelectorAll(".site-header a[href]")].find(a => {
+          try { return new URL(a.href, location.href).pathname === url.pathname; } catch { return false; }
+        });
+        if (active) active.setAttribute("aria-current", "page");
+        if (url.pathname.endsWith("order-details.html")) {
+          const orders = document.querySelector('.site-header a[href$="orders.html"]');
+          if (orders) orders.setAttribute("aria-current", "page");
+        }
+        if (push) history.pushState({ fireTopup: true }, "", url.pathname + url.search + url.hash);
+        else history.replaceState({ fireTopup: true }, "", url.pathname + url.search + url.hash);
+        initFireTopupPage();
+        freshMain.removeAttribute("aria-busy");
+        window.scrollTo({ top: 0, behavior: "instant" });
+        if (canWarm) requestAnimationFrame(warmLinks);
+      };
+      if (document.startViewTransition) document.startViewTransition(swap);
+      else swap();
+    } catch (error) {
+      location.href = url.href;
+    }
+  }
+
+  document.addEventListener("click", event => {
+    const link = event.target.closest(".site-header a[href]");
+    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target === "_blank" || link.hasAttribute("download")) return;
+    const url = new URL(link.href, location.href);
+    if (!isLocalPage(url)) return;
+    event.preventDefault();
+    navigate(url);
   });
+
+  window.addEventListener("popstate", () => navigate(new URL(location.href), false));
+  if (canWarm) {
+    const schedule = window.requestIdleCallback || (callback => window.setTimeout(callback, 100));
+    schedule(warmLinks, { timeout: 800 });
+  }
 })();
